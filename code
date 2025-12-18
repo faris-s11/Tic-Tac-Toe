@@ -1,0 +1,345 @@
+import turtle
+
+#screen setup
+
+screen = turtle.Screen()
+screen.title("Tic Tac Toe")
+screen.bgcolor("black")
+screen.setup(width=850, height=750)
+screen.tracer(0)
+
+#pen setup
+
+pen = turtle.Turtle()
+pen.hideturtle()
+pen.pencolor("black")
+pen.color("white")
+pen.penup()
+pen.speed(0)
+
+#board/names
+
+board = [""] * 9
+turn = "X"
+game_over = False
+status_message = ""
+status_color = "#f2d24b"
+
+
+
+#interface asking for input of users name
+
+name = turtle.textinput("Tic Tac Toe", "Enter your name:")
+if name is None or name.strip() == "":
+    name = "Player"
+
+pen.goto(0, 225)
+pen.pencolor("#e39ef3")
+welcome = "Welcome to Tic-Tac-Toe, " + name + "!"
+pen.write(welcome.upper(), align="center", font=("Arial", 18, "bold"))
+
+#button
+
+button_length = 150
+button_width = 50
+button_x = -button_length / 2
+button_y = -button_width / 2 - 80
+
+mode = 'dark'
+current_page = 'home'
+
+
+# show home screen
+
+def show_home():
+    pen.clear()
+    global current_page
+    current_page = 'home'
+    pen.goto(0, 225)
+    pen.pencolor("#e39ef3")
+    pen.write(welcome.upper(), align="center", font=("Arial", 18, "bold"))
+    draw_button(pen)
+    draw_button_play(pen)
+    screen.update()
+
+
+# draw instructions button
+
+def draw_button(pen, message="Instructions"):
+    pen.penup()
+    pen.fillcolor("#CECECE")
+    pen.begin_fill()
+    pen.goto(button_x, button_y)
+    pen.goto(button_x + button_length, button_y)
+    pen.goto(button_x + button_length, button_y + button_width)
+    pen.goto(button_x, button_y + button_width)
+    pen.goto(button_x, button_y)
+    pen.end_fill()
+    pen.goto(button_x + button_length / 2, button_y + button_width / 2 - 8)
+    pen.pencolor("#00d9ff")
+    pen.write(message, align="center", font=("Arial", 15, "bold"))
+
+
+# draw play button
+
+def draw_button_play(pen, message="Play"):
+    pen.penup()
+    pen.fillcolor("#CECECE")
+    pen.begin_fill()
+    pen.goto(button_x, button_y - 100)
+    pen.goto(button_x + button_length, button_y - 100)
+    pen.goto(button_x + button_length, button_y + button_width - 100)
+    pen.goto(button_x, button_y + button_width - 100)
+    pen.goto(button_x, button_y - 100)
+    pen.end_fill()
+    pen.goto(button_x + button_length / 2, button_y + button_width / 2 - 108)
+    pen.pencolor("#00d9ff")
+    pen.write(message, align="center", font=("Arial", 15, "bold"))
+
+
+# show instructions page
+
+def show_instructions():
+    pen.clear()
+    global current_page
+    current_page = 'instructions'
+    instructions = [
+        "Instructions:",
+        "1. You are X, your opponent is O. Players take turns putting their marks in empty squares.",
+        "2. The first player to get 3 of their marks in a row (up, down, across, or diagonally) is the winner.",
+        "3. When all 9 squares are full, the game is over."
+    ]
+    pen.goto(0, 200)
+    pen.pencolor("#e39ef3")
+    instructions_title = "How to Play Tic-Tac-Toe"
+    pen.write(instructions_title, align="center", font=("Arial", 18, "bold"))
+    pen.pencolor("#00d9ff")
+    y_position = 150
+    for line in instructions:
+        pen.goto(0, y_position)
+        pen.write(line, align="center", font=("Arial", 14, "normal"))
+        y_position -= 30
+    draw_back_button()
+    screen.update()
+
+
+# draw back button
+
+def draw_back_button():
+    pen.penup()
+    pen.goto(-400, -300)
+    pen.setheading(0)
+    pen.fillcolor("#CECECE")
+    pen.begin_fill()
+    for _ in range(2):
+        pen.forward(120)
+        pen.right(90)
+        pen.forward(45)
+        pen.right(90)
+    pen.end_fill()
+
+    pen.goto(-340, -330)
+    pen.pencolor("#00d9ff")
+    pen.write("Back", align="center", font=("Arial", 14, "bold"))
+
+
+# show game modes page
+
+def show_game_modes():
+    pen.clear()
+    global current_page
+    current_page = 'game_modes'
+    pen.goto(0, 200)
+    pen.pencolor("#e39ef3")
+    pen.write("Ready?", align="center", font=("Arial", 18, "bold"))
+
+    # draw play mode button
+
+    def draw_play(pen, message, y_offset):
+        pen.penup()
+        pen.fillcolor("#CECECE")
+        pen.begin_fill()
+        pen.goto(button_x, y_offset)
+        pen.goto(button_x + button_length, y_offset)
+        pen.goto(button_x + button_length, y_offset + button_width)
+        pen.goto(button_x, y_offset + button_width)
+        pen.goto(button_x, y_offset)
+        pen.end_fill()
+        pen.goto(button_x + button_length / 2, y_offset + button_width / 2 - 8)
+        pen.pencolor("#00d9ff")
+        pen.write(message, align="center", font=("Arial", 15, "bold"))
+
+    # input players name
+
+    player1_name = turtle.textinput("Player 1", "Enter name for Player 1:")
+    if player1_name is None or player1_name.strip() == "":
+        player1_name = "Player1"
+    player2_name = turtle.textinput("Player 2", "Enter name for Player 2:")
+    if player2_name is None or player2_name.strip() == "":
+        player2_name = "Player2"
+
+    draw_play(pen, (player1_name + " vs " + player2_name), 50)
+    draw_back_button()
+    screen.update()
+
+
+# draw square
+def square(x, y, fill):
+    pen.goto(x, y)
+    pen.setheading(0)
+    pen.color("#3c3c3c")
+    pen.fillcolor(fill)
+    pen.pendown()
+    pen.begin_fill()
+    for _ in range(4):
+        pen.forward(160)
+        pen.right(90)
+    pen.end_fill()
+    pen.penup()
+
+
+# draw board
+def draw_board():
+    pen.clear()
+    pen.pencolor("#e39ef3")
+    pen.goto(0, 330)
+    pen.write("Tic Tac Toe", align="center", font=("Arial", 25, "bold"))
+    for row in range(3):
+        for col in range(3):
+            x = -240 + col * 160
+            y = 200 - row * 160
+            square(x, y, "#2f2f2f" if (row + col) % 2 == 0 else "#6b6b6b")
+
+
+# draw x and o + winner text + restart
+def draw_marks_and_text():
+    pen.penup()
+    pen.goto(0, 280)
+    pen.pencolor(status_color)
+    pen.write(status_message, align="center", font=("Arial", 18, "bold"))
+
+    for i in range(9):
+        if board[i] != "":
+            col = i % 3
+            row = i // 3
+            x = -240 + col * 160 + 80
+            y = 200 - row * 160 - 100
+
+            if board[i] == "X":
+                pen.pencolor("#f2d24b")
+            else:
+                pen.pencolor("#3a86c8")
+
+            pen.goto(x, y)
+            pen.write(board[i], align="center", font=("Arial", 40, "bold"))
+
+    pen.goto(0, -330)
+    pen.pencolor("#ffffff")
+    pen.write("RESTART", align="center", font=("Arial", 18, "bold"))
+
+
+# check winner
+def check_winner():
+    combos = [
+        (0, 1, 2), (3, 4, 5), (6, 7, 8),
+        (0, 3, 6), (1, 4, 7), (2, 5, 8),
+        (0, 4, 8), (2, 4, 6)
+    ]
+    for a, b, c in combos:
+        if board[a] != "" and board[a] == board[b] and board[b] == board[c]:
+            return board[a]
+    return ""
+
+
+# reset game
+def reset_game():
+    global board, turn, game_over, status_message, status_color
+    board = [""] * 9
+    turn = "X"
+    game_over = False
+    status_message = ""
+    status_color = "#f2d24b"
+    draw_board()
+    draw_marks_and_text()
+    screen.update()
+
+
+# get which square was clicked
+def get_cell_from_click(x, y):
+    if x < -240 or x > 240 or y > 200 or y < -280:
+        return None
+    col = int((x + 240) // 160)
+    row = int((200 - y) // 160)
+    return row * 3 + col
+
+
+# handle clicks in the game
+def handle_game_click(x, y):
+    global turn, game_over, status_message, status_color
+
+    if -120 <= x <= 120 and -330 <= y <= -260:
+        reset_game()
+        return
+
+    if game_over:
+        return
+
+    idx = get_cell_from_click(x, y)
+    if idx is None:
+        return
+    if board[idx] != "":
+        return
+
+    board[idx] = turn
+
+    w = check_winner()
+    if w != "":
+        status_message = w + " is the winner!"
+        status_color = "#f2d24b" if w == "X" else "#3a86c8"
+        game_over = True
+    elif "" not in board:
+        status_message = "Draw!"
+        status_color = "#ffffff"
+        game_over = True
+    else:
+        turn = "O" if turn == "X" else "X"
+
+    draw_board()
+    draw_marks_and_text()
+    screen.update()
+
+
+# start the game screen
+def start_game():
+    global current_page
+    current_page = "game"
+    screen.onscreenclick(handle_game_click)
+    reset_game()
+
+
+# loading screen
+def loading_screen():
+    pen.clear()
+    pen.goto(0, 0)
+    pen.pencolor("#e39ef3")
+    pen.write("Game Starting!...", align="center", font=("Arial", 20, "bold"))
+    screen.update()
+    screen.ontimer(start_game, 1000)
+
+
+# menu button clicks
+def button_click(x, y):
+    if button_x <= x <= button_x + button_length and button_y <= y <= button_y + button_width:
+        show_instructions()
+    elif button_x <= x <= button_x + button_length and button_y - 100 <= y <= button_y - 100 + button_width:
+        show_game_modes()
+    elif current_page != 'home' and -400 <= x <= -280 and -345 <= y <= -300:
+        show_home()
+        return
+    elif current_page == 'game_modes' and button_x <= x <= button_x + button_length and 50 <= y <= 50 + button_width:
+        loading_screen()
+
+
+screen.onclick(button_click)
+show_home()
+turtle.done()
